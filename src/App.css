@@ -48,7 +48,19 @@
 .add-more { border:0; background:none; color:#ef4d42; font-weight:700; padding:8px; }
 .option-row { margin:12px 0 0; display:flex; align-items:center; justify-content:center; gap:10px; color:#666d7d; font-size:13px; }
 .option-row input, .option-row select { width:180px; height:38px; border:1px solid #dde1e8; border-radius:8px; padding:0 10px; background:#fff; color:#343946; }
+.option-row .size-number { width:125px; }
+.option-note { margin:8px 0 0; color:#858b99; font-size:12px; line-height:1.45; }
+.spreadsheet-modal { width:min(980px,100%); }
+.spreadsheet-preview { max-height:430px; margin-top:14px; overflow:auto; border:1px solid #e3e6ec; border-radius:9px; text-align:left; }
+.spreadsheet-grid { width:100%; border-collapse:separate; border-spacing:0; color:#343946; font-size:12px; }
+.spreadsheet-grid th { position:sticky; top:0; z-index:1; min-width:42px; padding:6px; border-right:1px solid #e3e6ec; border-bottom:1px solid #dfe3eb; background:#f5f6f8; color:#697182; font-weight:600; text-align:center; }
+.spreadsheet-grid tbody th { left:0; z-index:2; }
+.spreadsheet-grid td { min-width:112px; padding:0; border-right:1px solid #eaecf1; border-bottom:1px solid #eaecf1; }
+.spreadsheet-grid td input { width:100%; min-width:112px; height:32px; border:0; padding:0 7px; color:#343946; background:#fff; outline:none; }
+.spreadsheet-grid td input:focus { box-shadow:inset 0 0 0 2px #ef766d; }
+.empty-sheet { margin:14px 0 0; color:#858b99; font-size:13px; }
 .error { margin-top:12px; color:#c63830; background:#fff2f1; border-radius:8px; padding:9px; font-size:13px; }
+.notice { margin-top:12px; color:#7a5411; background:#fff8e6; border-radius:8px; padding:9px; font-size:13px; line-height:1.45; }
 .process-button { width:100%; height:48px; margin-top:14px; border:0; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:8px; background:#ef4d42; color:#fff; font-weight:700; box-shadow:0 8px 18px rgba(239,77,66,.18); }
 .process-button:disabled { opacity:.65; cursor:wait; }
 @media(max-width:900px){ .nav-links{display:none}.tools-grid{grid-template-columns:repeat(2,1fr)} }
