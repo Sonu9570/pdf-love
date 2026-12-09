@@ -1,32 +1,66 @@
-# React + TypeScript + Vite
+# PDFilo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+PDFilo is a browser-based PDF and spreadsheet utility built with React, TypeScript, and Vite. PDF processing runs locally in the browser.
 
-Currently, two official plugins are available:
+## Authentication (Supabase)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+PDFilo supports email/password sign-up and sign-in, email confirmation, password recovery, persistent sessions, and sign-out through Supabase Auth. Signing in is optional; the PDF tools remain available without an account.
 
-## React Compiler
+### 1. Install dependencies
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+\`\`\`bash
+npm install
+\`\`\`
 
-## Expanding the Oxlint configuration
+This installs the Supabase JavaScript client listed in \`package.json\` and refreshes \`package-lock.json\`.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+### 2. Create a Supabase project
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+1. Create a project at [Supabase](https://supabase.com/dashboard).
+2. In **Project Settings → API**, copy the Project URL and the publishable/anon key.
+3. In **Authentication → URL Configuration**, set the Site URL to your deployed app URL (and add your local development URL, such as \`http://localhost:5173\`, to Redirect URLs).
+4. In **Authentication → Providers → Email**, enable email/password sign-in. Keep email confirmation enabled for production.
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### 3. Configure environment variables
+
+Copy \`.env.example\` to \`.env.local\` and fill in the values:
+
+\`\`\`env
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+\`\`\`
+
+Restart the Vite development server after changing environment variables.
+
+For Vercel, add the same two variables under **Project → Settings → Environment Variables**, then redeploy.
+
+> Only the Supabase publishable/anon key belongs in a browser app. Never put a Supabase \`service_role\` key or other secret key in a \`VITE_*\` variable. Protect database data with Row Level Security (RLS).
+
+### 4. Authentication behaviour
+
+- **Sign up:** creates a Supabase Auth user. If email confirmation is enabled, the user must click the confirmation link before signing in.
+- **Sign in:** authenticates with email and password.
+- **Forgot password:** sends a recovery email. Configure the app URL in Supabase Redirect URLs.
+- **Session:** Supabase JS persists and refreshes the session in the browser.
+- **Sign out:** ends the Supabase session.
+- **Guest use:** all existing PDF tools remain available without signing in.
+
+### 5. Run locally
+
+\`\`\`bash
+npm run dev
+\`\`\`
+
+Build for production:
+
+\`\`\`bash
+npm run build
+\`\`\`
+
+## Tech stack
+
+- React + TypeScript + Vite
+- Supabase Auth
+- pdf-lib and pdfjs-dist
+- ExcelJS
+- lucide-react
