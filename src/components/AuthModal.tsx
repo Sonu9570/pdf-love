@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 
-export type AuthMode = 'login' | 'signup' | 'reset'
+export type AuthMode = 'login' | 'signup' | 'reset' | 'update'
 
 type AuthModalProps = {
   mode: AuthMode
@@ -59,12 +59,17 @@ export function AuthModal({ mode, onModeChange, onClose }: AuthModalProps) {
         if (authError) throw authError
         setMessage('Signed in successfully.')
         window.setTimeout(onClose, 500)
-      } else {
+      } else if (mode === 'reset') {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
           redirectTo: window.location.origin,
         })
         if (authError) throw authError
         setMessage('If an account exists for this email, a password reset link has been sent.')
+      } else {
+        const { error: authError } = await supabase.auth.updateUser({ password })
+        if (authError) throw authError
+        setMessage('Password updated successfully. You can continue using PDFilo.')
+        window.setTimeout(onClose, 900)
       }
     } catch (caught) {
       setError(getErrorMessage(caught instanceof Error ? caught.message : 'Something went wrong. Please try again.'))
@@ -73,12 +78,14 @@ export function AuthModal({ mode, onModeChange, onClose }: AuthModalProps) {
     }
   }
 
-  const title = mode === 'signup' ? 'Create your account' : mode === 'reset' ? 'Reset your password' : 'Welcome back'
+  const title = mode === 'signup' ? 'Create your account' : mode === 'reset' ? 'Reset your password' : mode === 'update' ? 'Choose a new password' : 'Welcome back'
   const description = mode === 'signup'
     ? 'Sign up to create your free PDFilo account.'
     : mode === 'reset'
       ? 'Enter your account email and we will send a password reset link.'
-      : 'Log in to your PDFilo account.'
+      : mode === 'update'
+        ? 'Choose a new password for your account.'
+        : 'Log in to your PDFilo account.'
 
   return (
     <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
@@ -105,7 +112,7 @@ export function AuthModal({ mode, onModeChange, onClose }: AuthModalProps) {
               Password
               <input
                 type="password"
-                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="At least 8 characters"
@@ -115,7 +122,7 @@ export function AuthModal({ mode, onModeChange, onClose }: AuthModalProps) {
             </label>
           )}
           <button className="auth-submit" type="submit" disabled={busy || !isConfigured}>
-            {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'reset' ? 'Send reset link' : 'Log in'}
+            {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'reset' ? 'Send reset link' : mode === 'update' ? 'Update password' : 'Log in'}
           </button>
         </form>
 
@@ -128,7 +135,7 @@ export function AuthModal({ mode, onModeChange, onClose }: AuthModalProps) {
         {message && <div className="auth-message" role="status">{message}</div>}
 
         {mode === 'login' && <button className="auth-switch" onClick={() => { onModeChange('reset'); setError(''); setMessage('') }}>Forgot password?</button>}
-        {mode !== 'login' && <button className="auth-switch" onClick={() => { onModeChange('login'); setError(''); setMessage('') }}>Already have an account? Log in</button>}
+        {(mode === 'signup' || mode === 'reset') && <button className="auth-switch" onClick={() => { onModeChange('login'); setError(''); setMessage('') }}>Already have an account? Log in</button>}
         {mode === 'login' && <button className="auth-switch" onClick={() => { onModeChange('signup'); setError(''); setMessage('') }}>New to PDFilo? Create an account</button>}
         <p className="auth-footnote">Your password is handled by Supabase Auth. PDFilo never receives or stores it.</p>
       </section>
