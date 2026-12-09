@@ -96,17 +96,19 @@ export function AuthModal({ mode, onModeChange, onClose }: AuthModalProps) {
         <p className="auth-subtitle">{description}</p>
 
         <form className="auth-form" onSubmit={(event) => { void submit(event) }}>
-          <label className="auth-field">
-            Email address
-            <input
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
-              required
-            />
-          </label>
+          {mode !== 'update' && (
+            <label className="auth-field">
+              Email address
+              <input
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                required
+              />
+            </label>
+          )}
           {mode !== 'reset' && (
             <label className="auth-field">
               Password
