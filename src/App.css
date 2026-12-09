@@ -95,4 +95,5 @@
 .auth-footnote { margin-top:14px; color:#98a2b3; font-size:11px; line-height:1.5; text-align:center; }
 @media(max-width:600px) {
   .nav-actions .user-email { display:none; }
+  .nav-actions .login, .nav-actions .signup { display:inline-flex; padding:9px 10px; font-size:12px; }
 }
