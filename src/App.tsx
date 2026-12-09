@@ -290,8 +290,12 @@ function App() {
     supabase.auth.getSession().then(({ data, error }) => {
       if (mounted && !error) setSession(data.session)
     })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession)
+      if (event === 'PASSWORD_RECOVERY') {
+        setAuthMode('update')
+        setAuthOpen(true)
+      }
     })
     return () => {
       mounted = false
