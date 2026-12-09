@@ -4,58 +4,51 @@ PDFilo is a browser-based PDF and spreadsheet utility built with React, TypeScri
 
 ## Authentication (Supabase)
 
-PDFilo supports email/password sign-up and sign-in, email confirmation, password recovery, persistent sessions, and sign-out through Supabase Auth. Signing in is optional; the PDF tools remain available without an account.
+PDFilo supports email/password sign-up and sign-in, email confirmation, password recovery and update, persistent sessions, and sign-out through Supabase Auth. Signing in is optional; PDF tools remain available to guests.
 
 ### 1. Install dependencies
 
-\`\`\`bash
+```bash
 npm install
-\`\`\`
+```
 
-This installs the Supabase JavaScript client listed in \`package.json\` and refreshes \`package-lock.json\`.
+The Supabase JavaScript client is listed in `package.json`. This branch removes the old lockfile so npm can regenerate it for the added dependency.
 
-### 2. Create a Supabase project
+### 2. Create and configure a Supabase project
 
-1. Create a project at [Supabase](https://supabase.com/dashboard).
-2. In **Project Settings → API**, copy the Project URL and the publishable/anon key.
-3. In **Authentication → URL Configuration**, set the Site URL to your deployed app URL (and add your local development URL, such as \`http://localhost:5173\`, to Redirect URLs).
+1. Create a project at https://supabase.com/dashboard.
+2. In **Project Settings → API**, copy the Project URL and publishable key (or legacy anon key).
+3. In **Authentication → URL Configuration**, set the Site URL to your deployed app URL and add your local URL (for example, `http://localhost:5173`) to Redirect URLs.
 4. In **Authentication → Providers → Email**, enable email/password sign-in. Keep email confirmation enabled for production.
 
-### 3. Configure environment variables
+### 3. Add environment variables
 
-Copy \`.env.example\` to \`.env.local\` and fill in the values:
+Copy `.env.example` to `.env.local` and fill in your actual project values:
 
-\`\`\`env
+```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
-\`\`\`
+```
 
-Restart the Vite development server after changing environment variables.
+Restart Vite after changing environment variables. On Vercel, add the same variables in **Project → Settings → Environment Variables**, then redeploy.
 
-For Vercel, add the same two variables under **Project → Settings → Environment Variables**, then redeploy.
+**Security:** Only the publishable/anon key belongs in a browser app. Never put a Supabase `service_role` key or other secret in a `VITE_*` variable. Protect any database tables with Row Level Security (RLS).
 
-> Only the Supabase publishable/anon key belongs in a browser app. Never put a Supabase \`service_role\` key or other secret key in a \`VITE_*\` variable. Protect database data with Row Level Security (RLS).
+### 4. Included auth flows
 
-### 4. Authentication behaviour
+- Sign up with email and password; confirmation email when enabled.
+- Email/password sign in and persistent, auto-refreshed sessions.
+- Forgot password email and secure password update after recovery redirect.
+- Sign out.
+- Guest access: existing PDF and spreadsheet tools do not require an account.
 
-- **Sign up:** creates a Supabase Auth user. If email confirmation is enabled, the user must click the confirmation link before signing in.
-- **Sign in:** authenticates with email and password.
-- **Forgot password:** sends a recovery email. Configure the app URL in Supabase Redirect URLs.
-- **Session:** Supabase JS persists and refreshes the session in the browser.
-- **Sign out:** ends the Supabase session.
-- **Guest use:** all existing PDF tools remain available without signing in.
+### 5. Run and build
 
-### 5. Run locally
-
-\`\`\`bash
+```bash
+npm install
 npm run dev
-\`\`\`
-
-Build for production:
-
-\`\`\`bash
 npm run build
-\`\`\`
+```
 
 ## Tech stack
 
