@@ -1,4 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import { supabase } from './lib/supabase'
+import { AuthModal, type AuthMode } from './components/AuthModal'
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFImage } from 'pdf-lib'
 import * as pdfjsLib from 'pdfjs-dist'
 import type ExcelJS from 'exceljs'
@@ -277,6 +280,24 @@ async function createWorkbookPdf(workbook: ExcelJS.Workbook, pageSize: Exclude<P
 
 function App() {
   const [activeTool, setActiveTool] = useState<ToolId | null>(null)
+  const [session, setSession] = useState<Session | null>(null)
+  const [authOpen, setAuthOpen] = useState(false)
+  const [authMode, setAuthMode] = useState<AuthMode>('login')
+
+  useEffect(() => {
+    if (!supabase) return
+    let mounted = true
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (mounted && !error) setSession(data.session)
+    })
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession)
+    })
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
+    }
+  }, [])
   const [files, setFiles] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -526,8 +547,17 @@ function App() {
           <button>Compress PDF</button>
         </nav>
         <div className="nav-actions">
-          <button className="login">Log in</button>
-          <button className="signup">Sign up</button>
+          {session?.user ? (
+            <>
+              <span className="user-email" title={session.user.email ?? 'Signed in'}>{session.user.email}</span>
+              <button className="login" onClick={() => { void supabase?.auth.signOut() }}>Log out</button>
+            </>
+          ) : (
+            <>
+              <button className="login" onClick={() => { setAuthMode('login'); setAuthOpen(true) }}>Log in</button>
+              <button className="signup" onClick={() => { setAuthMode('signup'); setAuthOpen(true) }}>Sign up</button>
+            </>
+          )}
           <button className="menu"><Menu size={22} /></button>
         </div>
       </header>
@@ -561,6 +591,14 @@ function App() {
           <div><strong>Secure</strong><span>Files stay private</span></div>
         </section>
       </main>
+
+      {authOpen && (
+        <AuthModal
+          mode={authMode}
+          onModeChange={setAuthMode}
+          onClose={() => setAuthOpen(false)}
+        />
+      )}
 
       {activeTool && tool && (
         <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setActiveTool(null)}>
